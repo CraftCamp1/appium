@@ -98,6 +98,18 @@ describe('Strongbox', function () {
           assert.strictEqual(strongbox('test', {suffix: 'mooo'}).suffix, 'mooo');
         });
       });
+
+      describe('when provided an options object', function () {
+        it('should not mutate the caller-supplied options object', function () {
+          const container = path.resolve(path.sep, 'some dir');
+          const opts = Object.freeze({container, suffix: 'my suffix'});
+          const box = strongbox('test', opts);
+          assert.strictEqual(box.container, path.join(path.parse(container).root, 'some-dir'));
+          assert.strictEqual(box.suffix, 'my-suffix');
+          assert.strictEqual(opts.container, container);
+          assert.strictEqual(opts.suffix, 'my suffix');
+        });
+      });
     });
   });
 
@@ -217,6 +229,11 @@ describe('Strongbox', function () {
       it('should call clear() on each item', async function () {
         await box.clearAll();
         assert.strictEqual(clear.calledOnce, true);
+      });
+
+      it('should remove the container with force: true when force is enabled', async function () {
+        await box.clearAll(true);
+        assert.strictEqual(MockFs.rm.calledWith(box.container, {recursive: true, force: true}), true);
       });
 
       describe('when there is some other error', function () {

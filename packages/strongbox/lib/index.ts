@@ -199,7 +199,7 @@ export class Strongbox<Options extends StrongboxOpts = StrongboxOpts> implements
     const items = [...this.items.values()].map((ref) => ref.deref()).filter(Boolean) as Item<any>[];
     await Promise.all(items.map((item) => item.clear()));
     if (force) {
-      await rm(this.container, {recursive: true});
+      await rm(this.container, {recursive: true, force: true});
     }
   }
 
@@ -355,7 +355,7 @@ export class Strongbox<Options extends StrongboxOpts = StrongboxOpts> implements
    * @returns Options with defaults applied
    */
   protected setDefaultOptions(opts: Partial<Options> = {}): Options {
-    const newOpts = opts as Options;
+    const newOpts = {...opts} as Options;
     newOpts.suffix = opts.suffix ?? DEFAULT_SUFFIX;
     newOpts.defaultItemCtor = opts.defaultItemCtor ?? BaseItem;
     return newOpts;

@@ -69,6 +69,30 @@ describe('@appium/strongbox', function () {
           });
         });
       });
+
+      describe('when the underlying file is deleted externally', function () {
+        beforeEach(async function () {
+          await rm(item.id);
+        });
+
+        it('should clear cached value on read() and allow rewriting the same value', async function () {
+          assert.strictEqual(await item.read(), undefined);
+          assert.strictEqual(item.value, undefined);
+          await item.write('value');
+          assert.strictEqual(await readFile(item.id, 'utf8'), 'value');
+        });
+
+        it('should clear cached value on clear() even when file is already absent', async function () {
+          await item.clear();
+          assert.strictEqual(item.value, undefined);
+        });
+      });
+    });
+
+    describe('clearAll(true)', function () {
+      it('should not throw when the container directory does not exist', async function () {
+        await assert.doesNotReject(box.clearAll(true));
+      });
     });
 
     describe('listItems()', function () {

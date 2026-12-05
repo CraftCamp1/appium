@@ -68,6 +68,11 @@ describe('Strongbox', function () {
           it('should not reject', async function () {
             await assert.doesNotReject(item.clear());
           });
+          it('should clear any cached value', async function () {
+            await item.write('stale');
+            await item.clear();
+            assert.strictEqual(item.value, undefined);
+          });
         });
 
         describe('if something else goes wrong', function () {
@@ -91,6 +96,15 @@ describe('Strongbox', function () {
         it('should set the item value to the read value', async function () {
           await item.read();
           assert.strictEqual(item.value, 'skunk');
+        });
+
+        describe('if the item was removed from disk', function () {
+          it('should clear the cached value and return undefined', async function () {
+            await item.write('skunk');
+            MockFs.readFile.rejects({code: 'ENOENT'});
+            assert.strictEqual(await item.read(), undefined);
+            assert.strictEqual(item.value, undefined);
+          });
         });
       });
 
