@@ -92,6 +92,17 @@ describe('xpath functions', function () {
       });
       assert.equal(transformQuery('//blah', xml, false), null);
     });
+    it('should skip non-element nodes returned by xpath queries', async function () {
+      const {xml} = await transformSourceXml(await readFixture(FIXTURES.XML_IOS), 'ios', {
+        addIndexPath: true,
+      });
+      assert.equal(transformQuery('//@name', xml, false), null);
+      assert.equal(transformQuery('//@name', xml, true), null);
+      assert.equal(transformQuery('/', xml, false), null);
+      assert.equal(transformQuery('//*/text()', xml, false), null);
+      assert.equal(transformQuery('//TextInput | //@name', xml, false), transformQuery('//TextInput', xml, false));
+      assert.equal(transformQuery('//TextInput | //@name', xml, true), transformQuery('//TextInput', xml, true));
+    });
   });
   describe('getNodeAttrVal', function () {
     it('should get the attribute for a node', async function () {

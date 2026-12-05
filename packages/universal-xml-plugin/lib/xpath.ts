@@ -45,9 +45,9 @@ export function transformQuery(query: string, xmlStr: string, multiple: boolean)
   }
 
   const newQueries = nodes
-    // nodes with no indexPath cannot be located on the device, so skip them deliberately.
-    // the only such node is the ios AppiumAUT root (see transformSourceXml)
-    .filter((node) => node.hasAttribute('indexPath'))
+    // non-element nodes (attributes, text, document) and nodes with no indexPath (such as
+    // the ios AppiumAUT root) cannot be located on the device, so skip them deliberately.
+    .filter((node) => typeof node?.hasAttribute === 'function' && node.hasAttribute('indexPath'))
     .map((node) => {
       const indexPath = getNodeAttrVal(node, 'indexPath');
       // at this point indexPath will look like /0/0/1/1/0/1/0/2
